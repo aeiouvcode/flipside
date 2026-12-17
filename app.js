@@ -404,7 +404,8 @@ function renderOrders() {
     const m = orderMath(o);
     tg += m.gross; tf += m.fees; tp += m.profit;
     const shipNet = num(o.shipCharged) - num(o.shipCost);
-    return '<tr data-id="' + o.id + '"><td>' + esc(niceDay(o.date)) + '<span class="sub">' + esc(o.date) + '</span></td>' +
+    const dLabel = niceDay(o.date) + (o.date.slice(0, 4) === String(new Date().getFullYear()) ? '' : ' ' + o.date.slice(0, 4));
+    return '<tr data-id="' + o.id + '"><td>' + esc(dLabel) + '</td>' +
       '<td>' + esc(o.item) + (o.notes ? '<span class="sub">' + esc(o.notes) + '</span>' : '') + '</td>' +
       '<td class="num">' + esc(money(o.price)) + (o.shipCharged ? '<span class="sub">+' + esc(money(o.shipCharged)) + ' ship</span>' : '') + '</td>' +
       '<td class="num">−' + esc(money(m.fees)) + '</td>' +
