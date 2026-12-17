@@ -35,25 +35,29 @@ function toast(msg) {
    instead of navigating the view underneath it. */
 const modalStack = [];
 let modalSwallow = 0;
-function modalHistoryOpen(close) {
-  modalStack.push(close);
-  try { history.pushState({ flipsideModal: true }, ''); } catch (e) {}
+/* push === false for a dialog opened on top of another one (the delete confirm over
+   a row sheet): it shares the entry below it, so back closes the confirm and leaves
+   the sheet, and only the sheet's own entry is ever popped. */
+function modalHistoryOpen(close, push) {
+  const pushed = push !== false;
+  modalStack.push({ close, pushed });
+  if (pushed) { try { history.pushState({ flipsideModal: true }, ''); } catch (e) {} }
 }
 function modalHistoryClose() {
-  if (!modalStack.length) return;
-  modalStack.pop();
+  const m = modalStack.pop();
+  if (!m || !m.pushed) return;
   modalSwallow++;
   try { history.back(); } catch (e) {}
 }
 function modalHistoryBack() {
   if (modalSwallow) { modalSwallow--; return; }
-  const c = modalStack.pop();
-  if (c) c();
+  const m = modalStack.pop();
+  if (m) m.close();
 }
 window.addEventListener('popstate', modalHistoryBack);
 window.addEventListener('hashchange', modalHistoryBack);
 
-function confirmModal(title, body, okLabel, danger) {
+function confirmModal(title, body, okLabel, danger, pushHistory) {
   return new Promise(resolve => {
     const root = $('#modal-root');
     root.innerHTML = '<div class="modal-wrap"><div class="modal" role="dialog" aria-modal="true">' +
@@ -61,7 +65,7 @@ function confirmModal(title, body, okLabel, danger) {
       '<div class="row-actions"><button class="btn ghost" id="m-no" type="button">Cancel</button>' +
       '<button class="btn ' + (danger ? 'danger' : 'primary') + '" id="m-yes" type="button">' + esc(okLabel || 'Confirm') + '</button></div></div></div>';
     const finish = v => { if (!root.innerHTML) return; root.innerHTML = ''; resolve(v); };
-    modalHistoryOpen(() => finish(false));
+    modalHistoryOpen(() => finish(false), pushHistory);
     $('#m-no').onclick = () => { finish(false); modalHistoryClose(); };
     $('#m-yes').onclick = () => { finish(true); modalHistoryClose(); };
   });
@@ -452,9 +456,9 @@ function orderSheet(o) {
   $('#sheet-close').onclick = dismiss;
   $('#sheet-edit').onclick = () => { dismiss(); editOrder(o); };
   $('#sheet-del').onclick = async () => {
-    dismiss();
-    const ok = await confirmModal('Delete sale?', 'Remove the sale of <strong>' + esc(o.item) + '</strong> from your records?', 'Delete', true);
+    const ok = await confirmModal('Delete sale?', 'Remove the sale of <strong>' + esc(o.item) + '</strong> from your records?', 'Delete', true, false);
     if (!ok) return;
+    close(); modalHistoryClose();
     S.orders = S.orders.filter(x => x.id !== o.id);
     markDirty(); renderOrders(); updateBadges();
     toast('Sale deleted');
