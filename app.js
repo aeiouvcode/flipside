@@ -31,6 +31,27 @@ function toast(msg) {
   setTimeout(() => t.remove(), 2800);
 }
 
+/* A modal owns one history entry while it is open, so back closes the modal
+   instead of navigating the view underneath it. */
+let modalClose = null;
+function modalHistoryOpen(close) {
+  modalClose = close;
+  try { history.pushState({ flipsideModal: true }, ''); } catch (e) {}
+}
+function modalHistoryClose() {
+  if (!modalClose) return;
+  modalClose = null;
+  try { history.back(); } catch (e) {}
+}
+window.addEventListener('popstate', () => {
+  if (!modalClose) return;
+  const c = modalClose; modalClose = null; c();
+});
+window.addEventListener('hashchange', () => {
+  if (!modalClose) return;
+  const c = modalClose; modalClose = null; c();
+});
+
 function confirmModal(title, body, okLabel, danger) {
   return new Promise(resolve => {
     const root = $('#modal-root');
@@ -38,8 +59,10 @@ function confirmModal(title, body, okLabel, danger) {
       '<h3>' + esc(title) + '</h3><p>' + body + '</p>' +
       '<div class="row-actions"><button class="btn ghost" id="m-no" type="button">Cancel</button>' +
       '<button class="btn ' + (danger ? 'danger' : 'primary') + '" id="m-yes" type="button">' + esc(okLabel || 'Confirm') + '</button></div></div></div>';
-    $('#m-no').onclick = () => { root.innerHTML = ''; resolve(false); };
-    $('#m-yes').onclick = () => { root.innerHTML = ''; resolve(true); };
+    const finish = v => { if (!root.innerHTML) return; root.innerHTML = ''; resolve(v); };
+    modalHistoryOpen(() => finish(false));
+    $('#m-no').onclick = () => { finish(false); modalHistoryClose(); };
+    $('#m-yes').onclick = () => { finish(true); modalHistoryClose(); };
   });
 }
 
@@ -50,16 +73,17 @@ function passModal(title, body) {
       '<h3>' + esc(title) + '</h3><p>' + esc(body) + '</p>' +
       '<label class="field"><span>Passphrase</span><input id="m-pass" type="password" autocomplete="off"></label>' +
       '<label class="field"><span>Again</span><input id="m-pass2" type="password" autocomplete="off"></label>' +
-      '<p class="fine" id="m-err" style="color:var(--red)"></p>' +
+      '<p class="fine err" id="m-err"></p>' +
       '<div class="row-actions"><button class="btn ghost" id="m-no" type="button">Cancel</button>' +
       '<button class="btn primary" id="m-yes" type="button">Save</button></div></div></div>';
-    const close = v => { root.innerHTML = ''; resolve(v); };
-    $('#m-no').onclick = () => close(null);
+    const close = v => { if (!root.innerHTML) return; root.innerHTML = ''; resolve(v); };
+    modalHistoryOpen(() => close(null));
+    $('#m-no').onclick = () => { close(null); modalHistoryClose(); };
     $('#m-yes').onclick = () => {
       const a = $('#m-pass').value, b = $('#m-pass2').value;
       if (a.length < 8) { $('#m-err').textContent = 'At least 8 characters.'; return; }
       if (a !== b) { $('#m-err').textContent = 'Those two do not match.'; return; }
-      close(a);
+      close(a); modalHistoryClose();
     };
     $('#m-pass').focus();
   });
@@ -862,12 +886,15 @@ function renderChecklist() {
       const on = !!S.checks[key];
       total++; if (on) done++;
       return '<label class="check-item' + (on ? ' done' : '') + '"><input type="checkbox" data-key="' + key + '"' + (on ? ' checked' : '') + '>' +
-        '<span><span class="ct">' + esc(it[0]) + '</span><span class="ch" style="display:block">' + esc(it[1]) + '</span></span></label>';
+        '<span><span class="ct">' + esc(it[0]) + '</span><span class="ch">' + esc(it[1]) + '</span></span></label>';
     }).join('');
     const pd = ph.items.filter((it, ii) => S.checks[pi + '_' + ii]).length;
-    return '<div class="check-phase"><h4>' + esc(ph.name) + '<span class="phase-bar"><i style="width:' +
-      Math.round(pd / ph.items.length * 100) + '%"></i></span></h4>' + items + '</div>';
+    return '<div class="check-phase"><h4>' + esc(ph.name) + '<span class="phase-bar"><i data-pct="' +
+      Math.round(pd / ph.items.length * 100) + '"></i></span></h4>' + items + '</div>';
   }).join('');
+  /* width goes through the CSSOM: the meta CSP (style-src 'self') blocks the
+     style attribute this used to write, which left every bar at full width. */
+  $$('#checklist .phase-bar i').forEach(el => { el.style.width = el.getAttribute('data-pct') + '%'; });
   $('#check-progress').textContent = done + ' / ' + total + ' done';
 }
 function nicheScore() {
@@ -890,10 +917,10 @@ function renderNicheList() {
   const wrap = $('#niche-list');
   const items = S.niches.slice().sort((a, b) => b.score - a.score);
   wrap.innerHTML = items.map(n =>
-    '<div class="card-item" style="cursor:default"><div class="t">' + esc(n.name) + '</div>' +
+    '<div class="card-item plain"><div class="t">' + esc(n.name) + '</div>' +
     '<div class="m"><span class="chip ' + (n.score >= 60 ? 'listed' : (n.score >= 40 ? 'draft' : 'sold')) + '">' + n.score + ' / 100</span>' +
     '<span>' + esc(nicheVerdict(n.score).split(' - ')[0].trim()) + '</span>' +
-    '<button class="icon-btn" data-niche-del="' + n.id + '" title="Delete" type="button" style="margin-left:auto"><svg viewBox="0 0 20 20"><path d="M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10"/></svg></button></div></div>'
+    '<button class="icon-btn" data-niche-del="' + n.id + '" title="Delete" type="button" class="ml-auto"><svg viewBox="0 0 20 20"><path d="M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10"/></svg></button></div></div>'
   ).join('') || '<p class="empty-note">No scorecards saved yet.</p>';
 }
 
