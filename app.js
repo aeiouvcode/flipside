@@ -454,7 +454,7 @@ function orderSheet(o) {
       line('Margin', m.margin.toFixed(0) + '%') +
       (o.notes ? line('Notes', esc(o.notes)) : '') +
     '</div>' +
-    '<p class="sheet-note">Profit is before Boost: a boosted listing also pays Depop 12% of the item price (8% for listings made before 23 March 2026, and 8% outside the UK and US). The fee is slightly low when the buyer paid sales tax - tax is part of the processing base and this app does not track it.</p>' +
+    '<p class="sheet-note">Before Boost - a boosted listing pays Depop 12% of the item price (8% before 23 Mar 2026, and outside the UK and US). Slightly low if the buyer paid sales tax; this app does not track tax.</p>' +
     '<div class="row-actions"><button class="btn ghost" id="sheet-close" type="button">Close</button>' +
     '<button class="btn ghost" id="sheet-edit" type="button">Edit</button>' +
     '<button class="btn danger" id="sheet-del" type="button">Delete</button></div></div>');
