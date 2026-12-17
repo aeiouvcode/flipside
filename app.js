@@ -57,40 +57,48 @@ function modalHistoryBack() {
 window.addEventListener('popstate', modalHistoryBack);
 window.addEventListener('hashchange', modalHistoryBack);
 
+/* Each dialog owns its own .modal-wrap node, so one can open over another
+   (a confirm over a row sheet) without overwriting it. */
+function openModalNode(inner) {
+  const wrap = document.createElement('div');
+  wrap.className = 'modal-wrap';
+  wrap.innerHTML = inner;
+  $('#modal-root').appendChild(wrap);
+  return wrap;
+}
+
 function confirmModal(title, body, okLabel, danger, pushHistory) {
   return new Promise(resolve => {
-    const root = $('#modal-root');
-    root.innerHTML = '<div class="modal-wrap"><div class="modal" role="dialog" aria-modal="true">' +
+    const wrap = openModalNode('<div class="modal" role="dialog" aria-modal="true">' +
       '<h3>' + esc(title) + '</h3><p>' + body + '</p>' +
       '<div class="row-actions"><button class="btn ghost" id="m-no" type="button">Cancel</button>' +
-      '<button class="btn ' + (danger ? 'danger' : 'primary') + '" id="m-yes" type="button">' + esc(okLabel || 'Confirm') + '</button></div></div></div>';
-    const finish = v => { if (!root.innerHTML) return; root.innerHTML = ''; resolve(v); };
+      '<button class="btn ' + (danger ? 'danger' : 'primary') + '" id="m-yes" type="button">' + esc(okLabel || 'Confirm') + '</button></div></div>');
+    const finish = v => { if (!wrap.parentNode) return; wrap.remove(); resolve(v); };
     modalHistoryOpen(() => finish(false), pushHistory);
-    $('#m-no').onclick = () => { finish(false); modalHistoryClose(); };
-    $('#m-yes').onclick = () => { finish(true); modalHistoryClose(); };
+    wrap.querySelector('#m-no').onclick = () => { finish(false); modalHistoryClose(); };
+    wrap.querySelector('#m-yes').onclick = () => { finish(true); modalHistoryClose(); };
   });
 }
 
 function passModal(title, body) {
   return new Promise(resolve => {
-    const root = $('#modal-root');
-    root.innerHTML = '<div class="modal-wrap"><div class="modal" role="dialog" aria-modal="true">' +
+    const wrap = openModalNode('<div class="modal" role="dialog" aria-modal="true">' +
       '<h3>' + esc(title) + '</h3><p>' + esc(body) + '</p>' +
       '<label class="field"><span>Passphrase</span><input id="m-pass" type="password" autocomplete="off"></label>' +
       '<label class="field"><span>Again</span><input id="m-pass2" type="password" autocomplete="off"></label>' +
       '<p class="fine err" id="m-err"></p>' +
       '<div class="row-actions"><button class="btn ghost" id="m-no" type="button">Cancel</button>' +
-      '<button class="btn primary" id="m-yes" type="button">Save</button></div></div></div>';
-    const close = v => { if (!root.innerHTML) return; root.innerHTML = ''; resolve(v); };
+      '<button class="btn primary" id="m-yes" type="button">Save</button></div></div>');
+    const close = v => { if (!wrap.parentNode) return; wrap.remove(); resolve(v); };
     modalHistoryOpen(() => close(null));
-    $('#m-no').onclick = () => { close(null); modalHistoryClose(); };
-    $('#m-yes').onclick = () => {
-      const a = $('#m-pass').value, b = $('#m-pass2').value;
-      if (a.length < 8) { $('#m-err').textContent = 'At least 8 characters.'; return; }
-      if (a !== b) { $('#m-err').textContent = 'Those two do not match.'; return; }
+    wrap.querySelector('#m-no').onclick = () => { close(null); modalHistoryClose(); };
+    wrap.querySelector('#m-yes').onclick = () => {
+      const a = wrap.querySelector('#m-pass').value, b = wrap.querySelector('#m-pass2').value;
+      if (a.length < 8) { wrap.querySelector('#m-err').textContent = 'At least 8 characters.'; return; }
+      if (a !== b) { wrap.querySelector('#m-err').textContent = 'Those two do not match.'; return; }
       close(a); modalHistoryClose();
     };
-    $('#m-pass').focus();
+    wrap.querySelector('#m-pass').focus();
   });
 }
 
@@ -432,8 +440,7 @@ function orderSheet(o) {
   const m = orderMath(o);
   const shipNet = num(o.shipCharged) - num(o.shipCost);
   const line = (k, v, cls) => '<div class="sheet-row"><span class="k">' + k + '</span><span class="v' + (cls || '') + '">' + v + '</span></div>';
-  const root = $('#modal-root');
-  root.innerHTML = '<div class="modal-wrap"><div class="modal" role="dialog" aria-modal="true" aria-label="Sale details">' +
+  const wrap = openModalNode('<div class="modal" role="dialog" aria-modal="true" aria-label="Sale details">' +
     '<h3>' + esc(o.item) + '</h3>' +
     '<div class="sheet-grid">' +
       line('Date', esc(orderDateLabel(o.date))) +
@@ -449,13 +456,13 @@ function orderSheet(o) {
     '</div>' +
     '<div class="row-actions"><button class="btn ghost" id="sheet-close" type="button">Close</button>' +
     '<button class="btn ghost" id="sheet-edit" type="button">Edit</button>' +
-    '<button class="btn danger" id="sheet-del" type="button">Delete</button></div></div></div>';
-  const close = () => { if (root.innerHTML) root.innerHTML = ''; };
+    '<button class="btn danger" id="sheet-del" type="button">Delete</button></div></div>');
+  const close = () => { if (wrap.parentNode) wrap.remove(); };
   modalHistoryOpen(close);
   const dismiss = () => { close(); modalHistoryClose(); };
-  $('#sheet-close').onclick = dismiss;
-  $('#sheet-edit').onclick = () => { dismiss(); editOrder(o); };
-  $('#sheet-del').onclick = async () => {
+  wrap.querySelector('#sheet-close').onclick = dismiss;
+  wrap.querySelector('#sheet-edit').onclick = () => { dismiss(); editOrder(o); };
+  wrap.querySelector('#sheet-del').onclick = async () => {
     const ok = await confirmModal('Delete sale?', 'Remove the sale of <strong>' + esc(o.item) + '</strong> from your records?', 'Delete', true, false);
     if (!ok) return;
     close(); modalHistoryClose();
