@@ -185,8 +185,11 @@ input[type="range"]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;b
 
 /* ---------- orders table ---------- */
 .table-wrap{overflow-x:auto}
-.table-wrap th:last-child,.table-wrap td:last-child{position:sticky;right:0;background:var(--panel)}
 #order-table td:first-child,#order-table th:first-child{white-space:nowrap}
+#order-table td{padding:12px 10px}
+#order-tbody tr{cursor:pointer}
+#order-tbody tr:active{background:var(--panel2)}
+#order-tbody tr:focus-visible{outline:2px solid var(--amber);outline-offset:-2px}
 table{width:100%;border-collapse:collapse;font-size:13.5px}
 th{font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:650;
   text-align:left;padding:8px 10px;border-bottom:1px solid var(--line2)}
@@ -240,6 +243,11 @@ td .sub{display:block;font-size:13px;color:var(--faint)}
 .modal p{font-size:13.5px;color:var(--ink2);margin-bottom:16px}
 .modal .row-actions{justify-content:flex-end;margin-top:18px}
 .modal .field{margin-bottom:10px}
+.sheet-grid{display:flex;flex-direction:column;margin:4px 0 2px}
+.sheet-row{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.sheet-row:last-child{border-bottom:0}
+.sheet-row .k{color:var(--muted)}
+.sheet-row .v{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
 .err{color:var(--red)}
 .ml-auto{margin-left:auto}
 .m0{margin:0}

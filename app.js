@@ -33,24 +33,25 @@ function toast(msg) {
 
 /* A modal owns one history entry while it is open, so back closes the modal
    instead of navigating the view underneath it. */
-let modalClose = null;
+const modalStack = [];
+let modalSwallow = 0;
 function modalHistoryOpen(close) {
-  modalClose = close;
+  modalStack.push(close);
   try { history.pushState({ flipsideModal: true }, ''); } catch (e) {}
 }
 function modalHistoryClose() {
-  if (!modalClose) return;
-  modalClose = null;
+  if (!modalStack.length) return;
+  modalStack.pop();
+  modalSwallow++;
   try { history.back(); } catch (e) {}
 }
-window.addEventListener('popstate', () => {
-  if (!modalClose) return;
-  const c = modalClose; modalClose = null; c();
-});
-window.addEventListener('hashchange', () => {
-  if (!modalClose) return;
-  const c = modalClose; modalClose = null; c();
-});
+function modalHistoryBack() {
+  if (modalSwallow) { modalSwallow--; return; }
+  const c = modalStack.pop();
+  if (c) c();
+}
+window.addEventListener('popstate', modalHistoryBack);
+window.addEventListener('hashchange', modalHistoryBack);
 
 function confirmModal(title, body, okLabel, danger) {
   return new Promise(resolve => {
@@ -405,25 +406,73 @@ function renderOrders() {
     tg += m.gross; tf += m.fees; tp += m.profit;
     const shipNet = num(o.shipCharged) - num(o.shipCost);
     const dd = new Date(o.date + 'T12:00:00');
-    const dLabel = dd.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
-      + (o.date.slice(0, 4) === String(new Date().getFullYear()) ? '' : ' ' + o.date.slice(0, 4));
-    return '<tr data-id="' + o.id + '"><td>' + esc(dLabel) + '</td>' +
+    return '<tr data-open="' + o.id + '" tabindex="0" aria-haspopup="dialog" aria-label="' + esc(o.item) + ' - ' + esc(money(m.profit)) + ' profit. Open for details">' +
+      '<td>' + esc(orderDateLabel(o.date)) + '</td>' +
       '<td>' + esc(o.item) + (o.notes ? '<span class="sub">' + esc(o.notes) + '</span>' : '') + '</td>' +
-      '<td class="num">' + esc(money(o.price)) + (o.shipCharged ? '<span class="sub">+' + esc(money(o.shipCharged)) + ' ship</span>' : '') + '</td>' +
-      '<td class="num">−' + esc(money(m.fees)) + '</td>' +
-      '<td class="num">' + (shipNet >= 0 ? '+' : '−') + esc(money(Math.abs(shipNet))) + '</td>' +
-      '<td class="num">−' + esc(money(o.cost)) + '</td>' +
-      '<td class="num ' + (m.profit >= 0 ? 'p-pos' : 'p-neg') + '">' + esc(money(m.profit)) + '</td>' +
-      '<td class="num">' + m.margin.toFixed(0) + '%</td>' +
-      '<td><div class="row-btns">' +
-      '<button class="icon-btn" data-act="edit" title="Edit" type="button"><svg viewBox="0 0 20 20"><path d="m4 16 .8-3.2L13 4.5a1.7 1.7 0 0 1 2.4 2.4L7.2 15.2 4 16z"/></svg></button>' +
-      '<button class="icon-btn" data-act="del" title="Delete" type="button"><svg viewBox="0 0 20 20"><path d="M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10"/></svg></button>' +
-      '</div></td></tr>';
+      '<td class="num">' + esc(money(o.price)) + (o.shipCharged ? '<span class="sub">+' + esc(money(o.shipCharged)) + ' ship</span>' : '') + '</td></tr>';
   }).join('');
   $('#order-totals').textContent = rows.length
     ? rows.length + (rows.length === 1 ? ' sale' : ' sales') + ' · ' + money(tg) + ' in · ' + money(tp) + ' kept'
     : '';
 }
+function orderDateLabel(iso) {
+  const d = new Date(iso + 'T12:00:00');
+  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+    + (iso.slice(0, 4) === String(new Date().getFullYear()) ? '' : ' ' + iso.slice(0, 4));
+}
+
+/* One row, one sheet: the table shows date, item and sold; everything else and the
+   two row actions live here, at full width, instead of at the end of a sideways
+   scroll inside a 316px table. */
+function orderSheet(o) {
+  const m = orderMath(o);
+  const shipNet = num(o.shipCharged) - num(o.shipCost);
+  const line = (k, v, cls) => '<div class="sheet-row"><span class="k">' + k + '</span><span class="v' + (cls || '') + '">' + v + '</span></div>';
+  const root = $('#modal-root');
+  root.innerHTML = '<div class="modal-wrap"><div class="modal" role="dialog" aria-modal="true" aria-label="Sale details">' +
+    '<h3>' + esc(o.item) + '</h3>' +
+    '<div class="sheet-grid">' +
+      line('Date', esc(orderDateLabel(o.date))) +
+      line('Sold for', esc(money(o.price))) +
+      line('Shipping buyer paid', esc(money(num(o.shipCharged)))) +
+      line('Shipping cost to you', esc(money(num(o.shipCost)))) +
+      line('Item cost to you', esc(money(num(o.cost)))) +
+      line('Depop fees', '−' + esc(money(m.fees))) +
+      line('Shipping net', (shipNet >= 0 ? '+' : '−') + esc(money(Math.abs(shipNet)))) +
+      line('Profit', esc(money(m.profit)), m.profit >= 0 ? ' p-pos' : ' p-neg') +
+      line('Margin', m.margin.toFixed(0) + '%') +
+      (o.notes ? line('Notes', esc(o.notes)) : '') +
+    '</div>' +
+    '<div class="row-actions"><button class="btn ghost" id="sheet-close" type="button">Close</button>' +
+    '<button class="btn ghost" id="sheet-edit" type="button">Edit</button>' +
+    '<button class="btn danger" id="sheet-del" type="button">Delete</button></div></div></div>';
+  const close = () => { if (root.innerHTML) root.innerHTML = ''; };
+  modalHistoryOpen(close);
+  const dismiss = () => { close(); modalHistoryClose(); };
+  $('#sheet-close').onclick = dismiss;
+  $('#sheet-edit').onclick = () => { dismiss(); editOrder(o); };
+  $('#sheet-del').onclick = async () => {
+    dismiss();
+    const ok = await confirmModal('Delete sale?', 'Remove the sale of <strong>' + esc(o.item) + '</strong> from your records?', 'Delete', true);
+    if (!ok) return;
+    S.orders = S.orders.filter(x => x.id !== o.id);
+    markDirty(); renderOrders(); updateBadges();
+    toast('Sale deleted');
+  };
+}
+
+function editOrder(o) {
+  editingOrder = o;
+  $('#order-form-title').textContent = 'Edit sale';
+  $('#btn-order-cancel').hidden = false;
+  $('#or-item').value = o.item; $('#or-date').value = o.date;
+  $('#or-price').value = o.price; $('#or-ship-charged').value = o.shipCharged;
+  $('#or-ship-cost').value = o.shipCost; $('#or-cost').value = o.cost;
+  $('#or-notes').value = o.notes || '';
+  updateOrderPreview();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
 function exportCSV() {
   if (!S.orders.length) { toast('Nothing to export yet'); return; }
   const head = 'date,item,sold_price,shipping_charged,depop_fee,shipping_cost,item_cost,profit,margin_pct,notes';
@@ -1192,28 +1241,17 @@ function wire() {
   $('#btn-save-order').onclick = saveOrder;
   $('#btn-order-cancel').onclick = () => prefillOrder('', '', '');
   $('#btn-export-csv').onclick = exportCSV;
-  $('#order-tbody').addEventListener('click', async e => {
-    const btn = e.target.closest('button[data-act]');
-    if (!btn) return;
-    const tr = btn.closest('tr');
-    const o = S.orders.find(x => x.id === tr.dataset.id);
-    if (!o) return;
-    if (btn.dataset.act === 'del') {
-      const ok = await confirmModal('Delete sale?', 'Remove the sale of <strong>' + esc(o.item) + '</strong> from your records?', 'Delete', true);
-      if (!ok) return;
-      S.orders = S.orders.filter(x => x.id !== o.id);
-      markDirty(); renderOrders(); updateBadges();
-    } else {
-      editingOrder = o;
-      $('#order-form-title').textContent = 'Edit sale';
-      $('#btn-order-cancel').hidden = false;
-      $('#or-item').value = o.item; $('#or-date').value = o.date;
-      $('#or-price').value = o.price; $('#or-ship-charged').value = o.shipCharged;
-      $('#or-ship-cost').value = o.shipCost; $('#or-cost').value = o.cost;
-      $('#or-notes').value = o.notes || '';
-      updateOrderPreview();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+  const openRow = tr => {
+    const o = tr && S.orders.find(x => x.id === tr.dataset.open);
+    if (o) orderSheet(o);
+  };
+  $('#order-tbody').addEventListener('click', e => openRow(e.target.closest('tr[data-open]')));
+  $('#order-tbody').addEventListener('keydown', e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const tr = e.target.closest('tr[data-open]');
+    if (!tr) return;
+    e.preventDefault();
+    openRow(tr);
   });
 
   // niche
