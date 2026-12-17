@@ -170,7 +170,7 @@ window.addEventListener('beforeunload', () => {
 const FEE_PRESETS = {
   us:  { pct:3.3, fixed:0.45, cur:'USD', label:'US processing (3.3% + $0.45)' },
   uk:  { pct:2.9, fixed:0.30, cur:'GBP', label:'UK processing (2.9% + £0.30)' },
-  au:  { pct:2.9, fixed:0.30, cur:'AUD', label:'AU processing (2.9% + A$0.30)' },
+  au:  { pct:2.6, fixed:0.30, cur:'AUD', label:'AU processing (2.6% + A$0.30)' },
   row: { pct:10,  fixed:0,    cur:null,  label:'Rest of world (10% + processing)' }
 };
 function feeFor(price, shipCharged) {
