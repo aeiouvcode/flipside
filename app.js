@@ -349,6 +349,9 @@ function drawGoal(todayProfit, goal) {
   const cv = $('#goal-ring'), ctx = cv.getContext('2d');
   const dpr = window.devicePixelRatio || 1, Sz = 140;
   cv.width = Sz * dpr; cv.height = Sz * dpr; ctx.scale(dpr, dpr);
+  // The backing store is in device pixels; the layout box has to be told the CSS
+  // size separately or the element lays out at 140*dpr and drags the page wide.
+  cv.style.width = Sz + 'px'; cv.style.height = Sz + 'px';
   ctx.clearRect(0, 0, Sz, Sz);
   const cx = Sz / 2, cy = Sz / 2, r = 56;
   const pct = goal > 0 ? clamp(todayProfit / goal, 0, 1) : 0;
