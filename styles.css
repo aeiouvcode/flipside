@@ -43,7 +43,7 @@ a:focus-visible,button:focus-visible,[tabindex]:not([tabindex="-1"]):focus-visib
 .brand{display:flex;align-items:center;gap:10px;padding:2px 8px 20px}
 .brand-word{font-weight:750;letter-spacing:.22em;font-size:14px}
 .side-nav{display:flex;flex-direction:column;gap:2px;flex:1}
-.side-nav a{display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:10px;
+.side-nav a{display:flex;align-items:center;gap:11px;padding:9px 12px;min-height:44px;border-radius:10px;
   color:var(--muted);font-weight:550;font-size:14px;transition:background .15s,color .15s}
 .side-nav a svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .side-nav a:hover{color:var(--ink);background:var(--panel2)}
