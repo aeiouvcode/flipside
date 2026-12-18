@@ -43,7 +43,7 @@ h4{font-size:13px;font-weight:600}
 .side-nav a svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .side-nav a:hover{color:var(--ink);background:var(--panel2)}
 .side-nav a.on{color:var(--amber);background:var(--amber-soft)}
-.badge{margin-left:auto;background:var(--panel3);color:var(--ink2);font-size:11px;font-style:normal;
+.badge{margin-left:auto;background:var(--panel3);color:var(--ink2);font-size:13px;font-style:normal;
   border-radius:20px;padding:1px 7px;font-weight:600}
 .side-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:14px;border-top:1px solid var(--line)}
 .vault-chip{font-size:13px;color:var(--muted);background:var(--panel2);border:1px solid var(--line);
