@@ -55,6 +55,9 @@ h4{font-size:13px;font-weight:600}
 #topbar{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:24px}
 #view-sub{font-size:13px;margin-top:2px}
 .top-actions{display:flex;align-items:center;gap:8px}
+/* The sidebar footer carries the storage chip and Lock wherever the sidebar shows;
+   the topbar pair is the phone header and would otherwise duplicate both controls. */
+@media (min-width:761px){ #topbar .top-actions{display:none} }
 
 .view{display:flex;flex-direction:column;gap:18px;animation:fade .22s ease}
 @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
