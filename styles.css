@@ -3,10 +3,14 @@
   --bg:#0b0c0f; --bg2:#0e1013;
   --panel:#131519; --panel2:#171a20; --panel3:#1d2027;
   --line:#23262e; --line2:#2c303a;
-  --ink:#ece8e0; --ink2:#b7bac2; --muted:#9ba0ab; --faint:#8b8f99;
+  --ink:#ece8e0;
+  /* one grey for secondary and dim ink: a 9:1 floor on the panel leaves no room
+     for a ramp between the body ink and the background, so the three tones collapse
+     to the single value that clears it. Hierarchy is carried by weight and size. */
+  --ink2:#c8ccd4; --muted:#c8ccd4; --faint:#c8ccd4;
   --amber:#f0a950; --amber2:#d98f33; --amber-soft:rgba(240,169,80,.13);
-  --ok:#7ec97f; --ok-soft:rgba(126,201,127,.12);
-  --red:#e0665a; --red-soft:rgba(224,102,90,.12);
+  --ok:#96dc96; --ok-soft:rgba(126,201,127,.12);
+  --red:#e0665a; --red-soft:rgba(224,102,90,.12); --red-ink:#ffb4a6;
   --r-lg:18px; --r-md:12px; --r-sm:8px;
   --shadow:0 10px 30px rgba(0,0,0,.35);
   --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
@@ -64,7 +68,7 @@ h4{font-size:13px;font-weight:600}
 .btn.ghost{border-color:var(--line2);color:var(--ink2);background:var(--panel)}
 .btn.ghost:hover{color:var(--ink);border-color:var(--faint)}
 .btn.ok{background:var(--ok-soft);color:var(--ok);border-color:rgba(126,201,127,.3)}
-.btn.danger{background:var(--red-soft);color:var(--red);border-color:rgba(224,102,90,.3)}
+.btn.danger{background:var(--red-soft);color:var(--red-ink);border-color:rgba(224,102,90,.3)}
 .btn.block{width:100%}
 .btn:active{transform:translateY(1px)}
 
@@ -84,7 +88,7 @@ h4{font-size:13px;font-weight:600}
 .stat .k{font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:650}
 .stat .v{font-size:26px;font-weight:700;letter-spacing:-.02em;margin-top:5px;font-variant-numeric:tabular-nums}
 .stat .d{font-size:13px;color:var(--muted);margin-top:3px}
-.stat .v.pos{color:var(--ok)} .stat .v.neg{color:var(--red)}
+.stat .v.pos{color:var(--ok)} .stat .v.neg{color:var(--red-ink)}
 
 canvas#chart-14{width:100%;display:block}
 .goal-wrap{display:flex;align-items:center;gap:18px}
@@ -97,7 +101,7 @@ canvas#chart-14{width:100%;display:block}
 .mini-row .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mini-row .d{color:var(--faint);font-size:13px}
 .mini-row .p{font-weight:650;font-variant-numeric:tabular-nums}
-.mini-row .p.pos{color:var(--ok)} .mini-row .p.neg{color:var(--red)}
+.mini-row .p.pos{color:var(--ok)} .mini-row .p.neg{color:var(--red-ink)}
 
 /* ---------- empty hero ---------- */
 .empty-hero{background:radial-gradient(120% 160% at 20% 0%,#1a1712 0%,var(--panel) 55%);
@@ -197,7 +201,7 @@ td{padding:10px;border-bottom:1px solid var(--line);font-variant-numeric:tabular
 tr:last-child td{border-bottom:0}
 .num{text-align:right}
 td .sub{display:block;font-size:13px;color:var(--faint)}
-.p-pos{color:var(--ok);font-weight:650} .p-neg{color:var(--red);font-weight:650}
+.p-pos{color:var(--ok);font-weight:650} .p-neg{color:var(--red-ink);font-weight:650}
 .row-btns{display:flex;gap:6px;justify-content:flex-end}
 .icon-btn{color:var(--faint);padding:4px;border-radius:6px;min-width:44px;min-height:44px;
   display:inline-flex;align-items:center;justify-content:center}
@@ -227,7 +231,7 @@ td .sub{display:block;font-size:13px;color:var(--faint)}
 .center-brand{justify-content:center;padding-bottom:6px}
 .gate-tag{color:var(--muted);font-size:13px;margin-bottom:22px}
 #gate .field{text-align:left;margin-bottom:14px}
-#gate-error{color:var(--red);margin-top:10px}
+#gate-error{color:var(--red-ink);margin-top:10px}
 #gate-fresh p{margin-top:14px}
 
 /* ---------- toast / modal ---------- */
@@ -249,7 +253,7 @@ td .sub{display:block;font-size:13px;color:var(--faint)}
 .sheet-row .k{color:var(--muted)}
 .sheet-row .v{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
 .modal p.sheet-note{font-size:13px;line-height:1.5;color:var(--muted);margin:12px 0 0}
-.err{color:var(--red)}
+.err{color:var(--red-ink)}
 .ml-auto{margin-left:auto}
 .m0{margin:0}
 .mt-lg{margin-top:18px}
