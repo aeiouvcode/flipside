@@ -224,12 +224,17 @@ function updateBadges() {
   ob.hidden = !S.orders.length; ob.textContent = S.orders.length;
 }
 function updateVaultChips() {
-  const txt = PASS ? 'Encrypted on this device' : 'Session only';
-  [$('#vault-chip'), $('#vault-chip-top')].forEach(c => {
+  const tip = PASS ? 'Your data is AES-GCM encrypted in this browser with your passphrase.'
+                   : 'Nothing is saved when this tab closes. Set a passphrase in Settings to keep your data.';
+  /* The phone header carries the short form so the storage state stays on screen
+     at 320 without crowding the title; the sidebar has room for the long one. */
+  const pairs = [[$('#vault-chip'), PASS ? 'Encrypted on this device' : 'Session only'],
+                 [$('#vault-chip-top'), PASS ? 'Encrypted' : 'Session']];
+  pairs.forEach(([c, txt]) => {
+    if (!c) return;
     c.textContent = txt;
     c.classList.toggle('locked', !!PASS);
-    c.title = PASS ? 'Your data is AES-GCM encrypted in this browser with your passphrase.'
-                   : 'Nothing is saved when this tab closes. Set a passphrase in Settings to keep your data.';
+    c.title = tip;
   });
 }
 

@@ -288,7 +288,6 @@ td .sub{display:block;font-size:13px;color:var(--faint)}
   #tabbar a.on{color:var(--amber)}
   .empty-hero{padding:36px 22px}
   .empty-hero h2{font-size:24px}
-  #topbar .vault-chip{display:none}
 }
 @media (max-width:420px){
   .slider{grid-template-columns:1fr 100px 26px}
