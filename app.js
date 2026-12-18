@@ -31,7 +31,7 @@ function placeToasts() {
   const root = $('#toast-root'), bar = $('#topbar');
   if (!root) return;
   root.style.top = (window.innerWidth <= 760 && bar)
-    ? Math.ceil(bar.getBoundingClientRect().bottom + 8) + 'px'
+    ? Math.ceil(bar.getBoundingClientRect().bottom) + 'px'
     : '';
 }
 window.addEventListener('resize', () => { if (document.querySelector('#toast-root .toast')) placeToasts(); });
