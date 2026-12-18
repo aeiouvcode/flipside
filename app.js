@@ -23,16 +23,27 @@ function money(n, cur) {
 }
 const num = v => { const n = parseFloat(v); return isFinite(n) ? n : 0; };
 
+// The toast sits under the header on phones. The offset is read from the header
+// rather than assumed, and re-read on resize, because a rotate or a wrapped title
+// changes the header's height while a toast is still on screen. If #topbar is
+// missing the inline offset is cleared and the stylesheet's own value stands.
+function placeToasts() {
+  const root = $('#toast-root'), bar = $('#topbar');
+  if (!root) return;
+  root.style.top = (window.innerWidth <= 760 && bar)
+    ? Math.ceil(bar.getBoundingClientRect().bottom + 8) + 'px'
+    : '';
+}
+window.addEventListener('resize', () => { if (document.querySelector('#toast-root .toast')) placeToasts(); });
+
 function toast(msg) {
   const t = document.createElement('div');
   t.className = 'toast'; t.textContent = msg;
   // On phones the toast sits under the header, and its offset is measured from
   // the header rather than assumed: a wrapped title or a taller header moves the
   // toast down instead of letting it cover the Lock control.
-  const root = $('#toast-root'), bar = $('#topbar');
-  if (window.innerWidth <= 760 && bar) root.style.top = Math.ceil(bar.getBoundingClientRect().bottom + 8) + 'px';
-  else root.style.top = '';
-  root.appendChild(t);
+  placeToasts();
+  document.getElementById('toast-root').appendChild(t);
   setTimeout(() => { t.style.opacity = '0'; t.style.transition = 'opacity .3s'; }, 2400);
   setTimeout(() => t.remove(), 2800);
 }
