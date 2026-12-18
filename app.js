@@ -1182,6 +1182,11 @@ function wire() {
   $('#hero-add-order').onclick = () => { location.hash = '#/orders'; setTimeout(() => $('#or-item').focus(), 60); };
   $('#hero-sample').onclick = loadSample;
   $('#btn-edit-goal').onclick = () => { location.hash = '#/settings'; setTimeout(() => $('#set-goal').focus(), 60); };
+  // The phone header's storage chip is the only one-tap route to Settings at that
+  // width - the sidebar carrying the other chip is display:none below 761, and the
+  // passphrase lives in Settings. So the chip is a control, not a label.
+  const chipTop = $('#vault-chip-top');
+  if (chipTop) chipTop.onclick = () => { location.hash = '#/settings'; setTimeout(() => { const f = $('#set-pass-1'); if (f) f.focus(); }, 60); };
 
   // listings
   initListingSelects();

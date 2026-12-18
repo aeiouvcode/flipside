@@ -53,6 +53,11 @@ a:focus-visible,button:focus-visible,[tabindex]:not([tabindex="-1"]):focus-visib
 .side-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:14px;border-top:1px solid var(--line)}
 .vault-chip{font-size:13px;color:var(--muted);background:var(--panel2);border:1px solid var(--line);
   border-radius:20px;padding:3px 10px;white-space:nowrap}
+/* The phone chip opens Settings, so it carries a real target and its own focus ring.
+   The look is unchanged; only the affordance is new. */
+button.vault-chip{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;
+  font:inherit;font-size:13px;cursor:pointer}
+button.vault-chip:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px;box-shadow:0 0 0 2px var(--focus-gap)}
 .vault-chip.locked{color:var(--amber);border-color:rgba(240,169,80,.35)}
 
 /* ---------- main ---------- */
