@@ -278,6 +278,8 @@ td .sub{display:block;font-size:13px;color:var(--faint)}
   .editor-grid{grid-template-columns:1fr}
 }
 @media (max-width:760px){
+  /* The one-line status fits a 320-wide toast only with less side padding. */
+  @media (max-width:420px){ .toast{padding-left:12px;padding-right:12px} }
   #sidebar{display:none}
   #main{padding:18px 16px 110px}
   .form-grid{grid-template-columns:1fr}

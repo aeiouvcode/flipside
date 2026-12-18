@@ -1118,6 +1118,7 @@ async function enterApp() {
 
 /* ---------------- sample data ---------------- */
 function loadSample() {
+  const _h=document.getElementById('sample-hint'); if(_h) _h.hidden=false;
   const t = todayStr();
   const mk = (daysAgo, item, price, shipC, shipCost, cost, notes) => ({
     id: uid(), date: addDays(t, -daysAgo), item, price, shipCharged: shipC, shipCost, cost, notes: notes || ''
@@ -1145,7 +1146,7 @@ function loadSample() {
   S.sample = true;
   markDirty();
   route();
-  toast('Sample data loaded - wipe it any time in Settings');
+  toast('Sample data loaded');
 }
 
 /* ---------------- wiring ---------------- */
