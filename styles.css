@@ -9,6 +9,7 @@
      to the single value that clears it. Hierarchy is carried by weight and size. */
   --ink2:#c8ccd4; --muted:#c8ccd4; --faint:#c8ccd4;
   --amber:#f0a950; --amber2:#d98f33; --amber-soft:rgba(240,169,80,.13);
+  --focus-ring:#ffc77a; --focus-gap:#0c0d10;
   --ok:#96dc96; --ok-soft:rgba(126,201,127,.12);
   --red:#e0665a; --red-soft:rgba(224,102,90,.12); --red-ink:#ffb4a6;
   --r-lg:18px; --r-md:12px; --r-sm:8px;
@@ -26,6 +27,10 @@ h1{font-size:22px;font-weight:650;letter-spacing:-.02em}
 h2{font-size:20px;font-weight:650;letter-spacing:-.02em}
 h3{font-size:13px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:var(--ink2)}
 h4{font-size:13px;font-weight:600}
+/* One focus language: a 2px ring in the accent tone with a dark inner band so it
+   reads on the amber-soft active row and on the table body alike. */
+a:focus-visible,button:focus-visible,[tabindex]:not([tabindex="-1"]):focus-visible{
+  outline:2px solid var(--focus-ring);outline-offset:2px;box-shadow:0 0 0 2px var(--focus-gap)}
 .muted{color:var(--muted)} .sm{font-size:13px} .fine{font-size:13px}
 .center{text-align:center}
 [hidden]{display:none!important}
@@ -196,7 +201,7 @@ input[type="range"]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;b
 #order-table td{padding:12px 10px}
 #order-tbody tr{cursor:pointer}
 #order-tbody tr:active{background:var(--panel2)}
-#order-tbody tr:focus-visible{outline:2px solid var(--amber);outline-offset:-2px}
+#order-tbody tr:focus-visible{outline:2px solid var(--focus-ring);outline-offset:-2px;box-shadow:inset 0 0 0 2px var(--focus-gap)}
 table{width:100%;border-collapse:collapse;font-size:13.5px}
 th{font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:650;
   text-align:left;padding:8px 10px;border-bottom:1px solid var(--line2)}
